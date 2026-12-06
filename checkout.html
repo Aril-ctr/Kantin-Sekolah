@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout & Pembayaran E-Wallet - Kantin Sekolah</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom d-flex align-items-center fs-4" href="index.html">
+                <span class="bg-warning bg-opacity-25 p-2 rounded-circle me-2">
+                    <i class="fa-solid fa-utensils" style="color: #ea580c;"></i>
+                </span>
+                Kantin<span class="text-dark">Sekolah</span>
+            </a>
+            <div class="ms-auto">
+                <a href="index.html" class="btn btn-sm btn-outline-secondary fw-semibold">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Tambah Menu Lain
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <div class="row g-4">
+            <!-- Kolom Kiri: Form Identitas & Jadwal -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h4 class="fw-bold mb-1"><i class="fa-solid fa-id-card text-warning me-2"></i>Data Pengambil & Jadwal</h4>
+                    <p class="text-muted small mb-4">Lengkapi identitas dan foto wajah agar pesanan tidak diambil oleh orang lain.</p>
+
+                    <form id="checkoutForm" onsubmit="prosesPembayaran(event)">
+                        <!-- Nama & Kelas -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-7">
+                                <label class="form-label fw-semibold">Nama Lengkap Siswa / Guru <span class="text-danger">*</span></label>
+                                <input type="text" id="namaPemesan" class="form-control" placeholder="Contoh: Budi Santoso" required>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">Kelas / Jabatan <span class="text-danger">*</span></label>
+                                <input type="text" id="kelasPemesan" class="form-control" placeholder="Contoh: XI RPL 2" required>
+                            </div>
+                        </div>
+
+                        <!-- Upload / Foto Wajah -->
+                        <div class="mb-4 p-3 bg-light rounded-3 border">
+                            <label class="form-label fw-semibold d-block">
+                                <i class="fa-solid fa-camera text-primary me-1"></i> Foto Muka Verifikasi Pengambilan <span class="text-danger">*</span>
+                            </label>
+                            <small class="text-muted d-block mb-2">Wajib unggah/foto wajah jelas untuk dicocokkan petugas kantin saat pengambilan.</small>
+                            
+                            <div class="d-flex flex-column flex-sm-row align-items-center gap-3">
+                                <img id="previewFoto" src="https://via.placeholder.com/140?text=Foto+Wajah" alt="Preview Foto" class="selfie-preview">
+                                <div class="w-100">
+                                    <input type="file" id="inputFoto" class="form-control mb-2" accept="image/*" capture="user" onchange="tampilkanPreview(event)" required>
+                                    <span class="badge bg-info text-dark"><i class="fa-solid fa-shield-halved me-1"></i> Mencegah salah ambil / ngaku-ngaku</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pilih Waktu Ambil -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold"><i class="fa-solid fa-clock text-warning me-1"></i> Kapan Pesanan Akan Diambil? <span class="text-danger">*</span></label>
+                            <select id="jadwalAmbil" class="form-select" required>
+                                <option value="">-- Pilih Jadwal Pengambilan --</option>
+                                <option value="Istirahat Pertama (09.30 - 09.45 WITA)">Istirahat Pertama (09.30 - 09.45 WITA)</option>
+                                <option value="Istirahat Kedua (12.00 - 12.30 WITA)">Istirahat Kedua (12.00 - 12.30 WITA)</option>
+                                <option value="Pulang Sekolah (15.00 WITA)">Pulang Sekolah (15.00 WITA)</option>
+                            </select>
+                        </div>
+
+                        <!-- Pilih E-Wallet (Tanpa COD) -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold d-block">
+                                <i class="fa-solid fa-wallet text-success me-1"></i> Metode Pembayaran (Wajib E-Wallet / Non-Tunai) <span class="text-danger">*</span>
+                            </label>
+                            <div class="alert alert-warning py-2 small mb-2">
+                                <i class="fa-solid fa-ban me-1"></i> <strong>Tidak melayani COD / Bayar di Tempat.</strong> Pesanan diproses setelah pembayaran lunas.
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-6 col-md-4">
+                                    <input type="radio" class="btn-check" name="ewallet" id="payQris" value="QRIS (Semua E-Wallet)" required>
+                                    <label class="btn btn-outline-primary w-100 fw-semibold" for="payQris">QRIS</label>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <input type="radio" class="btn-check" name="ewallet" id="payDana" value="DANA">
+                                    <label class="btn btn-outline-primary w-100 fw-semibold" for="payDana">DANA</label>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <input type="radio" class="btn-check" name="ewallet" id="payGopay" value="GoPay">
+                                    <label class="btn btn-outline-primary w-100 fw-semibold" for="payGopay">GoPay</label>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <input type="radio" class="btn-check" name="ewallet" id="payOvo" value="OVO">
+                                    <label class="btn btn-outline-primary w-100 fw-semibold" for="payOvo">OVO</label>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <input type="radio" class="btn-check" name="ewallet" id="payShopee" value="ShopeePay">
+                                    <label class="btn btn-outline-primary w-100 fw-semibold" for="payShopee">ShopeePay</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-100 fw-bold rounded-3">
+                            <i class="fa-solid fa-lock me-2"></i> Konfirmasi & Bayar Sekarang
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Ringkasan Pesanan -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">Ringkasan Menu Pesanan</h5>
+                    <div id="orderSummaryList" class="mb-3"></div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span class="fw-bold fs-5">Total Bayar</span>
+                        <span class="fw-bold fs-4 text-primary" id="checkoutTotal">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem('kantinCart')) || {};
+        let fotoBase64 = "";
+
+        function loadRingkasan() {
+            const list = document.getElementById('orderSummaryList');
+            const items = Object.values(cart);
+
+            if (items.length === 0) {
+                list.innerHTML = `<p class="text-danger small">Keranjang masih kosong. Silakan pilih menu terlebih dahulu.</p>`;
+                return;
+            }
+
+            let total = 0;
+            list.innerHTML = '';
+
+            items.forEach(item => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                list.innerHTML += `
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <span class="fw-semibold d-block">${item.name}</span>
+                            <small class="text-muted">${item.qty}x @ ${item.price === 0 ? 'Gratis' : 'Rp ' + item.price.toLocaleString('id-ID')}</small>
+                        </div>
+                        <span class="fw-semibold">Rp ${subtotal.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('checkoutTotal').innerText = 'Rp ' + total.toLocaleString('id-ID');
+        }
+
+        function tampilkanPreview(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    fotoBase64 = e.target.result;
+                    document.getElementById('previewFoto').src = fotoBase64;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function prosesPembayaran(event) {
+            event.preventDefault();
+
+            if (Object.keys(cart).length === 0) {
+                alert("Keranjang Anda masih kosong! Silakan pilih menu terlebih dahulu.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            if (!fotoBase64) {
+                alert("Wajib mengunggah foto wajah untuk verifikasi pengambilan pesanan!");
+                return;
+            }
+
+            const nama = document.getElementById('namaPemesan').value.trim();
+            const kelas = document.getElementById('kelasPemesan').value.trim();
+            const jadwal = document.getElementById('jadwalAmbil').value;
+            const ewallet = document.querySelector('input[name="ewallet"]:checked').value;
+
+            let total = 0;
+            Object.values(cart).forEach(i => total += i.price * i.qty);
+
+            const orderReceipt = {
+                kode: 'KTN-' + Math.floor(100000 + Math.random() * 900000),
+                nama: nama,
+                kelas: kelas,
+                foto: fotoBase64,
+                jadwal: jadwal,
+                ewallet: ewallet,
+                items: Object.values(cart),
+                total: total,
+                waktuBayar: new Date().toLocaleString('id-ID')
+            };
+
+            localStorage.setItem('lastKantinOrder', JSON.stringify(orderReceipt));
+            localStorage.removeItem('kantinCart');
+
+            alert("Simulasi Pembayaran " + ewallet + " BERHASIL! Pesanan Anda telah diteruskan ke dapur kantin.");
+            window.location.href = "status.html";
+        }
+
+        loadRingkasan();
+    </script>
+</body>
+</html>
